@@ -238,11 +238,16 @@
     // -------------------------------------------------------------------------
 
     function albumin_mgL(r, g, b, c) {
-      throw new Error("albumin model not yet implemented");
+      albumin = 2*(-147.358229100082*r/c + 4208.468914*g/c + 204.3104242*b/c - 1718.513475);
+      return albumin;
     }
 
     function creatinine_gL(r, g, b, c) {
-      throw new Error("creatinine model not yet implemented");
+      creatinine = 3*(2646.226688*r/c - 27439.80714*g/c + 27214.34837*b/c + 5139.09147);
+      if (creatinine < 101.808){
+        creatinine = 101.808;
+      } 
+      return creatinine;
     }
 
     // -------------------------------------------------------------------------
@@ -250,7 +255,7 @@
     function classify(acr) {
       if (acr < 30)  return { label: "A1", desc: "Normal to mildly increased", cls: "a1" };
       if (acr < 300) return { label: "A2", desc: "Moderately increased",       cls: "a2" };
-      return              { label: "A3", desc: "Severely increased",           cls: "a3" };
+      return                { label: "A3", desc: "Severely increased",         cls: "a3" };
     }
 
     function val(id) {
