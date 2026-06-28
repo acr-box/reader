@@ -229,8 +229,6 @@
 
   <script>
     // -------------------------------------------------------------------------
-    // TODO (Emma): replace these two stubs with the real calibration model.
-    //
     // albumin_mgL(r, g, b, c)    → albumin concentration in mg/L
     // creatinine_gL(r, g, b, c) → creatinine concentration in g/L
     //
@@ -238,16 +236,16 @@
     // -------------------------------------------------------------------------
 
     function albumin_mgL(r, g, b, c) {
-      albumin = 2*(-147.358229100082*r/c + 4208.468914*g/c + 204.3104242*b/c - 1718.513475);
+      albumin = 2 * (-147.358229100082 * r / c + 4208.468914 * g / c + 204.3104242 * b / c - 1718.513475);
       return albumin;
     }
 
     function creatinine_gL(r, g, b, c) {
-      creatinine = 3*(2646.226688*r/c - 27439.80714*g/c + 27214.34837*b/c + 5139.09147);
+      creatinine = 3 * (2646.226688 * r / c - 27439.80714 * g / c + 27214.34837 * b / c + 5139.09147);
       if (creatinine < 101.808){
         creatinine = 101.808;
       } 
-      return creatinine;
+      return creatinine / 1000;
     }
 
     // -------------------------------------------------------------------------
