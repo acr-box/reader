@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ACR Reader</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #2b6cb0;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      color: #718096;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 560px;
+      margin-bottom: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4a5568;
+      margin-bottom: 1.1rem;
+    }
+
+    .rgbc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #718096;
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field label.r { color: #c53030; }
+    .field label.g { color: #276749; }
+    .field label.b { color: #2b6cb0; }
+    .field label.c { color: #744210; }
+
+    .field input {
+      width: 100%;
+      padding: 0.55rem 0.6rem;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 7px;
+      font-size: 1rem;
+      color: #1a202c;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    .field input::-webkit-outer-spin-button,
+    .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    .field input:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 3px rgba(66,153,225,0.15);
+    }
+
+    button#calculate {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      padding: 0.85rem;
+      background: #2b6cb0;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 1.25rem;
+    }
+
+    button#calculate:hover { background: #2c5282; }
+    button#calculate:active { background: #1a365d; }
+
+    #result {
+      width: 100%;
+      max-width: 560px;
+      display: none;
+    }
+
+    .result-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .acr-value {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #1a202c;
+      line-height: 1;
+    }
+
+    .acr-unit {
+      font-size: 0.85rem;
+      color: #718096;
+      margin-top: 0.3rem;
+    }
+
+    .classification {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.3rem;
+    }
+
+    .badge {
+      font-size: 2rem;
+      font-weight: 700;
+      padding: 0.3rem 1rem;
+      border-radius: 8px;
+      line-height: 1.2;
+    }
+
+    .badge.a1 { background: #c6f6d5; color: #22543d; }
+    .badge.a2 { background: #fefcbf; color: #744210; }
+    .badge.a3 { background: #fed7d7; color: #742a2a; }
+
+    .badge-label {
+      font-size: 0.78rem;
+      color: #718096;
+      text-align: right;
+    }
+
+    #error-msg {
+      width: 100%;
+      max-width: 560px;
+      display: none;
+      background: #fff5f5;
+      border: 1.5px solid #fc8181;
+      color: #c53030;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ACR Reader</h1>
+    <p>Albumin-to-creatinine ratio from colorimeter readings</p>
+  </header>
+
+  <div class="card">
+    <h2>Albumin pad</h2>
+    <div class="rgbc-grid">
+      <div class="field"><label class="r">R</label><input type="number" id="alb-r" min="0" placeholder="0"></div>
+      <div class="field"><label class="g">G</label><input type="number" id="alb-g" min="0" placeholder="0"></div>
+      <div class="field"><label class="b">B</label><input type="number" id="alb-b" min="0" placeholder="0"></div>
+      <div class="field"><label class="c">C</label><input type="number" id="alb-c" min="0" placeholder="0"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Creatinine pad</h2>
+    <div class="rgbc-grid">
+      <div class="field"><label class="r">R</label><input type="number" id="cre-r" min="0" placeholder="0"></div>
+      <div class="field"><label class="g">G</label><input type="number" id="cre-g" min="0" placeholder="0"></div>
+      <div class="field"><label class="b">B</label><input type="number" id="cre-b" min="0" placeholder="0"></div>
+      <div class="field"><label class="c">C</label><input type="number" id="cre-c" min="0" placeholder="0"></div>
+    </div>
+  </div>
+
+  <button id="calculate" onclick="calculate()">Calculate ACR</button>
+
+  <div id="error-msg"></div>
+
+  <div id="result">
+    <div class="result-card">
+      <div>
+        <div class="acr-value" id="acr-display">—</div>
+        <div class="acr-unit">mg/g creatinine</div>
+      </div>
+      <div class="classification">
+        <div class="badge" id="class-badge">—</div>
+        <div class="badge-label" id="class-label"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // TODO (Emma): replace these two stubs with the real calibration model.
+    //
+    // albumin_mgL(r, g, b, c)    → albumin concentration in mg/L
+    // creatinine_gL(r, g, b, c) → creatinine concentration in g/L
+    //
+    // ACR (mg/g) = albumin_mgL / creatinine_gL
+    // -------------------------------------------------------------------------
+
+    function albumin_mgL(r, g, b, c) {
+      throw new Error("albumin model not yet implemented");
+    }
+
+    function creatinine_gL(r, g, b, c) {
+      throw new Error("creatinine model not yet implemented");
+    }
+
+    // -------------------------------------------------------------------------
+
+    function classify(acr) {
+      if (acr < 30)  return { label: "A1", desc: "Normal to mildly increased", cls: "a1" };
+      if (acr < 300) return { label: "A2", desc: "Moderately increased",       cls: "a2" };
+      return              { label: "A3", desc: "Severely increased",           cls: "a3" };
+    }
+
+    function val(id) {
+      const v = parseFloat(document.getElementById(id).value);
+      if (isNaN(v) || v < 0) throw new Error(`Invalid value for ${id.replace("-", " ").toUpperCase()}`);
+      return v;
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-msg");
+      el.textContent = msg;
+      el.style.display = "block";
+      document.getElementById("result").style.display = "none";
+    }
+
+    function calculate() {
+      document.getElementById("error-msg").style.display = "none";
+      try {
+        const albR = val("alb-r"), albG = val("alb-g"), albB = val("alb-b"), albC = val("alb-c");
+        const creR = val("cre-r"), creG = val("cre-g"), creB = val("cre-b"), creC = val("cre-c");
+
+        const alb = albumin_mgL(albR, albG, albB, albC);
+        const cre = creatinine_gL(creR, creG, creB, creC);
+
+        if (cre <= 0) throw new Error("Creatinine concentration must be greater than zero");
+
+        const acr = alb / cre;
+        const { label, desc, cls } = classify(acr);
+
+        document.getElementById("acr-display").textContent = acr.toFixed(1);
+        const badge = document.getElementById("class-badge");
+        badge.textContent = label;
+        badge.className = "badge " + cls;
+        document.getElementById("class-label").textContent = desc;
+        document.getElementById("result").style.display = "block";
+
+      } catch (e) {
+        showError(e.message);
+      }
+    }
+  </script>
+
+</body>
+</html>
